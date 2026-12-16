@@ -3,33 +3,122 @@
 [ext_resource type="Script" uid="uid://b74aq41vgfphe" path="res://node_3d.gd" id="1_a202f"]
 [ext_resource type="PackedScene" uid="uid://di1jdpb8olseg" path="res://assets/Hand by Poly by Google - btWmPNVSKUc.glb" id="2_h2yge"]
 [ext_resource type="PackedScene" uid="uid://bgd8ewath85j5" path="res://assets/Glove by Quaternius - l1zv4LaA4I.glb" id="3_1bvp3"]
+[ext_resource type="Script" path="res://teleport.gd" id="4_tele"]
+[ext_resource type="Script" path="res://locomotion.gd" id="5_loco"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_4p2t6"]
-size = Vector3(0.1, 0.1, 0.1)
+[sub_resource type="StandardMaterial3D" id="m_floor"]
+albedo_color = Color(0.35, 0.45, 0.35, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_obj"]
+albedo_color = Color(0.7, 0.45, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_gate"]
+albedo_color = Color(0.2, 0.35, 0.75, 1)
+
+[sub_resource type="StandardMaterial3D" id="m_mark"]
+albedo_color = Color(0.1, 0.9, 0.9, 1)
+
+[sub_resource type="CylinderMesh" id="marker"]
+material = SubResource("m_mark")
+top_radius = 0.25
+bottom_radius = 0.25
+height = 0.03
+
+[sub_resource type="PlaneMesh" id="floor"]
+material = SubResource("m_floor")
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="floor_s"]
+size = Vector3(20, 0.1, 20)
+
+[sub_resource type="ProceduralSkyMaterial" id="skym"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("skym")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_energy = 0.6
+
+[sub_resource type="BoxMesh" id="BoxA_m"]
+material = SubResource("m_obj")
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxA_s"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxB_m"]
+material = SubResource("m_obj")
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="BoxShape3D" id="BoxB_s"]
+size = Vector3(2, 0.4, 2)
+
+[sub_resource type="CylinderMesh" id="Column_m"]
+material = SubResource("m_gate")
+top_radius = 0.4
+bottom_radius = 0.4
+height = 4.0
+
+[sub_resource type="CylinderShape3D" id="Column_s"]
+radius = 0.4
+height = 4.0
+
+[sub_resource type="BoxMesh" id="GatePostL_m"]
+material = SubResource("m_gate")
+size = Vector3(0.4, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="GatePostL_s"]
+size = Vector3(0.4, 3, 0.4)
+
+[sub_resource type="BoxMesh" id="GatePostR_m"]
+material = SubResource("m_gate")
+size = Vector3(0.4, 3, 0.4)
+
+[sub_resource type="BoxShape3D" id="GatePostR_s"]
+size = Vector3(0.4, 3, 0.4)
+
+[sub_resource type="BoxMesh" id="GateBeam_m"]
+material = SubResource("m_gate")
+size = Vector3(3.4, 0.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="GateBeam_s"]
+size = Vector3(3.4, 0.4, 0.4)
 
 [node name="Node3D" type="Node3D" unique_id=1665236550]
 script = ExtResource("1_a202f")
 
 [node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=2027577967]
+script = ExtResource("5_loco")
 
 [node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=1393419961]
 
 [node name="LeftController" type="XRController3D" parent="XROrigin3D" unique_id=2070189415]
 tracker = &"left_hand"
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/LeftController" unique_id=1180121250]
-mesh = SubResource("BoxMesh_4p2t6")
-
 [node name="HandLeftRoot" type="Node3D" parent="XROrigin3D/LeftController" unique_id=1508221240]
+transform = Transform3D(-0.073, 0, 0, 0, 0.073, 0, 0, 0, -0.073, 0.0012, -0.056, 0.029)
 
 [node name="Hand by Poly by Google - btWmPNVSKUc" parent="XROrigin3D/LeftController/HandLeftRoot" unique_id=1953497747 instance=ExtResource("2_h2yge")]
 
 [node name="RightController" type="XRController3D" parent="XROrigin3D" unique_id=687279533]
+script = ExtResource("4_tele")
 tracker = &"right_hand"
 
 [node name="HandRightRoot" type="Node3D" parent="XROrigin3D/RightController" unique_id=828869538]
+transform = Transform3D(-0.2, 0, 0, 0, 0.2, 0, 0, 0, -0.2, 0.003, -0.011, 0.031)
 
 [node name="Root Scene" parent="XROrigin3D/RightController/HandRightRoot" unique_id=114075903 instance=ExtResource("3_1bvp3")]
+
+[node name="TeleportRay" type="RayCast3D" parent="XROrigin3D/RightController"]
+target_position = Vector3(0, 0, -10)
+
+[node name="TeleportMarker" type="MeshInstance3D" parent="XROrigin3D/RightController"]
+visible = false
+cast_shadow = 0
+mesh = SubResource("marker")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=576108642]
 
@@ -37,3 +126,76 @@ tracker = &"right_hand"
 offset_right = 8.0
 offset_bottom = 8.0
 text = "Enter VR"
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Level"]
+mesh = SubResource("floor")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Level/Floor"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Floor/StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+shape = SubResource("floor_s")
+
+[node name="BoxA" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.5, -4)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/BoxA"]
+mesh = SubResource("BoxA_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/BoxA"]
+shape = SubResource("BoxA_s")
+
+[node name="BoxB" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.2, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/BoxB"]
+mesh = SubResource("BoxB_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/BoxB"]
+shape = SubResource("BoxB_s")
+
+[node name="Column" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/Column"]
+mesh = SubResource("Column_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/Column"]
+shape = SubResource("Column_s")
+
+[node name="GatePostL" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.5, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/GatePostL"]
+mesh = SubResource("GatePostL_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/GatePostL"]
+shape = SubResource("GatePostL_s")
+
+[node name="GatePostR" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.5, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/GatePostR"]
+mesh = SubResource("GatePostR_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/GatePostR"]
+shape = SubResource("GatePostR_s")
+
+[node name="GateBeam" type="StaticBody3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Level/GateBeam"]
+mesh = SubResource("GateBeam_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Level/GateBeam"]
+shape = SubResource("GateBeam_s")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="Level"]
+transform = Transform3D(0.866, -0.354, 0.354, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 5, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level"]
+environment = SubResource("env")
+
